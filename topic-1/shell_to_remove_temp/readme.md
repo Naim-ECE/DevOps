@@ -1,5 +1,7 @@
 ## executed shell command
 
+<img src="https://github.com/Naim-ECE/DevOps/blob/main/topic-1/shell_to_remove_temp/images/Screenshot%20From%202026-12-05%2000-58-21.png" alt="shell image from linux" />
+
 ```
     naim@naimsubunbtu:/run/media/naim/New Volume2$ cd "Front and Back"/Git
     naim@naimsubunbtu:/run/media/naim/New Volume2/Front and Back/Git$ cd DevOps/topic-1/shell_to_remove_temp
