@@ -5,7 +5,12 @@ const pool = new Pool({
   connectionString: url,
   ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
   max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+  keepAlive: true,
 });
+// Neon closes idle connections. Without this handler that would crash the process.
+pool.on('error', (err) => console.error('Idle database client error:', err.message));
 
 const schema = `
 create table if not exists users (
