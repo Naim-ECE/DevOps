@@ -6,6 +6,8 @@ Next.js 14 (client) + Express + Socket.io (server) + Neon Postgres.
 Games: Tic Tac Toe, Rock Paper Scissors, Number Match (90s timed), Connect Four,
 Reaction Duel, Typing Race, Math Blitz, Pig Dice.
 
+[Play it here!](https://solosquad-phi.vercel.app)
+
 ## Setup
 
 1. Create a free project at https://neon.tech and copy its connection string.
