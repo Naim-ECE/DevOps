@@ -1,9 +1,10 @@
 import './globals.css';
+import './extra.css';
 import Providers from '@/components/Providers';
 import Background from '@/components/Background';
 import Navbar from '@/components/Navbar';
 
-export const metadata = { title: 'Neon Coast Arcade', description: 'Eight multiplayer games. Play with friends or share a room code.' };
+export const metadata = { title: 'Solo Squad', description: 'Eight multiplayer games. Play friends, share a room code, or train against bots.' };
 
 export default function RootLayout({ children }) {
   return (

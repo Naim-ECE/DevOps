@@ -1,0 +1,72 @@
+/* Solo Squad: cinematic landing, bot modal, creator card */
+.bg-layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.l-hero{position:relative;min-height:110vh;display:grid;place-items:center;text-align:center;padding:6rem 1rem}
+.l-hero-in{display:grid;gap:1.4rem;justify-items:center;will-change:transform,filter}
+.l-eyebrow{letter-spacing:.5em;font-size:.8rem;text-transform:uppercase;color:#ffd9ec}
+.l-title{font-size:clamp(5rem,20vw,16rem);line-height:.85}
+.l-sub{max-width:36rem;font-size:1.2rem;color:#ffe9f4}
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:.6rem;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:#ffd9ec}
+.scroll-hint i{width:1px;height:48px;background:linear-gradient(var(--sun),transparent);transform-origin:top;animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+.seq{position:relative}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+.phrase{position:absolute;font-size:clamp(3.5rem,13vw,11rem);text-align:center;padding:0 1rem;will-change:transform,opacity,filter}
+.seqbar{position:absolute;left:10%;right:10%;bottom:8vh;height:2px;background:rgba(255,255,255,.18)}
+.seqbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--sun))}
+.seqnum{position:absolute;top:14vh;left:10%;font-family:var(--display);font-size:1rem;letter-spacing:.4em;color:#ffd9ec}
+
+.reel .track{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:2.2vw;padding:0 8vw;width:max-content;will-change:transform}
+.reel-title{width:min(80vw,520px);flex:none;display:grid;gap:1rem}
+.reel-title h2{font-size:clamp(4rem,10vw,9rem)}
+.poster{flex:none;width:clamp(280px,34vw,460px);height:68vh;border-radius:28px;position:relative;overflow:hidden;padding:2rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.5rem;border:1px solid rgba(255,255,255,.25);background:linear-gradient(160deg,var(--from),var(--to));box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,2,20,.88))}
+.poster>*{position:relative;z-index:1}
+.poster .num{position:absolute;top:-1rem;left:1rem;font-family:var(--display);font-size:11rem;line-height:1;color:rgba(255,255,255,.2)}
+.poster .pic{position:absolute;right:1.5rem;top:20%;font-family:var(--display);font-size:9rem;line-height:1;text-shadow:0 0 50px rgba(255,255,255,.6)}
+.poster h3{font-family:var(--display);font-weight:400;font-size:2.8rem;text-transform:uppercase;line-height:1}
+.poster p{color:#f7e0ee}
+.reelbar{position:absolute;left:8vw;right:8vw;bottom:6vh;height:2px;background:rgba(255,255,255,.18)}
+.reelbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--pink))}
+
+.l-sec{max-width:1200px;margin:0 auto;padding:9rem 1.25rem}
+.l-sec h2.h{font-size:clamp(3rem,9vw,7rem);margin-bottom:2.5rem}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+.mode{padding:2rem;display:grid;gap:1rem;align-content:start}
+.mode .tag{font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sun)}
+.mode h3{font-family:var(--display);font-weight:400;font-size:2.4rem;text-transform:uppercase;line-height:1}
+.lvls{display:grid;gap:.5rem}
+.lvl{display:flex;align-items:center;gap:.7rem;font-size:.85rem}
+.lvl span{width:5.5rem}.lvl div{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.lvl i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--pink))}
+
+.creator{display:grid;grid-template-columns:auto 1fr;gap:2rem;padding:2.2rem}
+@media(max-width:720px){.creator{grid-template-columns:1fr;justify-items:center;text-align:center}.pills{justify-content:center}}
+.avatar{width:150px;height:150px;border-radius:50%;padding:5px;background:conic-gradient(from 0deg,var(--pink),var(--sun),var(--teal),var(--violet),var(--pink));animation:spin 6s linear infinite}
+.avatar>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#2a0a45;display:grid;place-items:center;animation:spin 6s linear infinite reverse;font-family:var(--display);font-size:3.5rem}
+.avatar img{width:100%;height:100%;object-fit:cover}
+@keyframes spin{to{transform:rotate(360deg)}}
+.creator h3{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3.2rem);text-transform:uppercase;line-height:1}
+.creator .meta{color:#ffe3f2;margin:.4rem 0 1rem;max-width:42rem}
+.stack{display:grid;gap:.9rem;margin-top:1.4rem}
+.stack h4{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pill{padding:.3rem .8rem;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:.85rem;transition:transform .15s,background .2s,border-color .2s}
+.pill:hover{transform:translateY(-2px);background:rgba(255,46,147,.25);border-color:var(--pink)}
+
+.finale{min-height:90vh;display:grid;place-items:center;align-content:center;text-align:center;padding:6rem 1rem;gap:1.6rem}
+.finale h2{font-size:clamp(4rem,15vw,12rem)}
+.foot{text-align:center;color:var(--muted);padding:0 1rem 2.5rem;font-size:.85rem}
+
+.modal-bg{position:fixed;inset:0;z-index:120;background:rgba(6,0,14,.75);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem}
+.modal{width:min(100%,560px);padding:1.8rem;display:grid;gap:1.2rem;position:relative}
+.modal h3{font-size:2.6rem}
+.modal .close{position:absolute;top:.8rem;right:.8rem}
+.opt{display:grid;gap:.6rem}
+.opt h4{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.lvbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.lvbtn{padding:.9rem .5rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;gap:.2rem;text-align:center;transition:all .2s}
+.lvbtn:hover{transform:translateY(-3px);background:rgba(255,46,147,.25);border-color:var(--pink)}
+.lvbtn b{font-family:var(--display);font-weight:400;font-size:1.3rem;text-transform:uppercase}
+.lvbtn small{color:var(--muted);font-size:.72rem}
+.botbadge{padding:.3rem .9rem;border-radius:99px;background:rgba(25,227,209,.18);border:1px solid var(--teal);color:var(--teal);font-weight:700}

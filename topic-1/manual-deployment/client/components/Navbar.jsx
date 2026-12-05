@@ -6,7 +6,7 @@ export default function Navbar() {
   const { user, logout } = useApp();
   return (
     <header className="nav">
-      <Link href={user ? '/lobby' : '/'} className="logo">NEON<span>COAST</span></Link>
+      <Link href={user ? '/lobby' : '/'} className="logo">SOLO<span>SQUAD</span></Link>
       {user && (
         <div className="nav-user">
           <div className="stat"><b>{user.wins}</b><span>wins</span></div>

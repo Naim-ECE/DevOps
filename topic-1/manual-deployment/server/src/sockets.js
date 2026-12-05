@@ -1,9 +1,11 @@
 const jwt = require('jsonwebtoken');
 const { pool } = require('./db');
 const { GAMES } = require('./games');
+const BOTS = require('./bots');
 
 const rooms = new Map(); // code -> room
 const online = new Map(); // userId -> open socket count
+const BOT_ID = -1;
 
 const genCode = () => {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -11,20 +13,26 @@ const genCode = () => {
   do { s = Array.from({ length: 5 }, () => c[Math.floor(Math.random() * c.length)]).join(''); } while (rooms.has(s));
   return s;
 };
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 function attach(io) {
   const pub = (r) => ({
     code: r.code, gameId: r.gameId, status: r.status, hostId: r.hostId, winner: r.winner, rematch: [...r.rematch],
-    players: r.players.map((p) => ({ id: p.id, username: p.username, connected: p.connected, left: !!p.left })),
+    bot: r.bot ? r.bot.level : null,
+    players: r.players.map((p) => ({ id: p.id, username: p.username, connected: p.connected, left: !!p.left, isBot: !!p.isBot })),
   });
   const emitRoom = (r) => io.to('room:' + r.code).emit('room:update', pub(r));
   const emitState = (r) => {
     if (!r.state) return;
-    r.players.forEach((p, i) => io.to('u:' + p.id).emit('game:state', {
-      code: r.code, you: i, now: Date.now(), state: GAMES[r.gameId].view(r.state, i),
-    }));
+    r.players.forEach((p, i) => {
+      if (p.isBot) return;
+      io.to('u:' + p.id).emit('game:state', { code: r.code, you: i, now: Date.now(), state: GAMES[r.gameId].view(r.state, i) });
+    });
   };
-  const clearTimers = (r) => { r.timers.forEach(clearTimeout); r.timers = []; };
+  const clearTimers = (r) => {
+    r.timers.forEach(clearTimeout); r.timers = [];
+    if (r.bot) { clearTimeout(r.bot.timer); r.bot.timer = null; r.bot.key = null; }
+  };
   const findRoomOf = (uid) => { for (const r of rooms.values()) if (r.players.some((p) => p.id === uid && !p.left)) return r; };
 
   const ctxFor = (r) => ({
@@ -35,9 +43,26 @@ function attach(io) {
     sync: () => sync(r),
   });
 
+  function scheduleBot(r) {
+    const b = r.bot;
+    if (!b || r.status !== 'playing' || !r.state) return;
+    const d = BOTS.decide(r.gameId, r.state, b.idx, b.level, b);
+    if (!d) { clearTimeout(b.timer); b.timer = null; b.key = null; return; }
+    if (b.timer && b.key === d.key) return; // same decision already pending
+    clearTimeout(b.timer);
+    b.key = d.key;
+    b.timer = setTimeout(() => {
+      b.timer = null;
+      if (r.status !== 'playing') return;
+      try { GAMES[r.gameId].act(r.state, b.idx, d.action, ctxFor(r)); } catch (e) { console.error('bot error', e); }
+      sync(r);
+    }, d.delay);
+  }
+
   function sync(r) {
     emitState(r);
     if (r.status === 'playing' && r.state && r.state.winner !== null) finish(r);
+    else scheduleBot(r);
   }
 
   async function finish(r) {
@@ -45,6 +70,7 @@ function attach(io) {
     clearTimers(r);
     r.winner = r.state.winner;
     emitRoom(r);
+    if (r.bot) return; // bot games are practice: no ranking or history
     const [a, b] = r.players;
     const w = r.winner;
     try {
@@ -61,14 +87,16 @@ function attach(io) {
 
   function startGame(r) {
     clearTimers(r);
+    if (r.bot) Object.assign(r.bot, { mem: {}, hist: [], lastRound: null, cps: null, decided: {} });
     r.status = 'playing'; r.winner = null; r.rematch = new Set();
     r.state = GAMES[r.gameId].create(r.players, ctxFor(r));
     emitRoom(r);
     emitState(r);
+    scheduleBot(r);
   }
 
   function removeIfEmpty(r) {
-    if (r.status !== 'playing' && !r.players.some((p) => !p.left && p.connected)) {
+    if (r.status !== 'playing' && !r.players.some((p) => !p.isBot && !p.left && p.connected)) {
       clearTimers(r);
       r.players.forEach((p) => clearTimeout(p.dc));
       rooms.delete(r.code);
@@ -83,6 +111,7 @@ function attach(io) {
     const p = r.players[i];
     clearTimeout(p.dc);
     io.in('u:' + uid).socketsLeave('room:' + r.code);
+    if (r.bot) { clearTimers(r); rooms.delete(r.code); return; } // practice room dies with its human
     if (r.status === 'playing') {
       p.left = true; p.connected = false;
       r.state.winner = 1 - i;
@@ -119,13 +148,17 @@ function attach(io) {
     online.set(u.id, (online.get(u.id) || 0) + 1);
     if (online.get(u.id) === 1) notifyFriends(u.id);
 
-    socket.on('room:create', ({ gameId } = {}, ack) => {
+    socket.on('room:create', ({ gameId, bot } = {}, ack) => {
       if (!GAMES[gameId]) return ack?.({ error: 'Unknown game' });
+      if (bot && !BOTS.LEVELS.includes(bot)) return ack?.({ error: 'Unknown bot level' });
       const old = findRoomOf(u.id);
       if (old) leave(old, u.id);
+      const players = [{ id: u.id, username: u.username, connected: true }];
+      if (bot) players.push({ id: BOT_ID, username: `Bot · ${cap(bot)}`, connected: true, isBot: true });
       const r = {
         code: genCode(), gameId, status: 'waiting', hostId: u.id, winner: null, state: null,
-        rematch: new Set(), timers: [], players: [{ id: u.id, username: u.username, connected: true }],
+        rematch: new Set(), timers: [], players,
+        bot: bot ? { level: bot, idx: 1, timer: null, key: null, mem: {}, hist: [], decided: {} } : null,
       };
       rooms.set(r.code, r);
       socket.join('room:' + r.code);
@@ -149,8 +182,8 @@ function attach(io) {
       p.connected = true;
       clearTimeout(p.dc);
       socket.join('room:' + c);
-      emitRoom(r);
-      emitState(r);
+      if (r.bot && r.status === 'waiting') startGame(r); // practice rooms start as soon as you arrive
+      else { emitRoom(r); emitState(r); }
       ack?.({ ok: true });
     });
 
@@ -170,6 +203,7 @@ function attach(io) {
       const r = rooms.get(code);
       if (!r || r.status !== 'finished' || r.players.some((p) => p.left)) return;
       if (!r.players.some((p) => p.id === u.id)) return;
+      if (r.bot) return startGame(r);
       r.rematch.add(u.id);
       if (r.rematch.size === 2) startGame(r); else emitRoom(r);
     });
@@ -193,6 +227,7 @@ function attach(io) {
     socket.on('friend:invite', async ({ friendId, code } = {}, ack) => {
       const r = rooms.get(code);
       if (!r || !r.players.some((p) => p.id === u.id)) return ack?.({ error: 'Room not found' });
+      if (r.bot) return ack?.({ error: 'Bot rooms are solo' });
       const { rows } = await pool.query(
         `select 1 from friendships where status = 'accepted' and
            ((requester = $1 and addressee = $2) or (requester = $2 and addressee = $1))`, [u.id, friendId]);

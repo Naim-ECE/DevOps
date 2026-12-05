@@ -66,13 +66,19 @@ export default function Room() {
           <p className="muted">{game?.tag}</p>
         </div>
         <div className="row">
-          <button className="rcode" onClick={() => copy(C, 'Room code copied')} title="Copy code">{C}</button>
-          <button className="btn sm ghost" onClick={() => copy(`${location.origin}/room/${C}`, 'Invite link copied')}>Copy link</button>
+          {room.bot ? (
+            <span className="botbadge">Solo vs Bot · {room.bot[0].toUpperCase() + room.bot.slice(1)}</span>
+          ) : (
+            <>
+              <button className="rcode" onClick={() => copy(C, 'Room code copied')} title="Copy code">{C}</button>
+              <button className="btn sm ghost" onClick={() => copy(`${location.origin}/room/${C}`, 'Invite link copied')}>Copy link</button>
+            </>
+          )}
           <button className="btn sm ghost" onClick={leave}>Leave</button>
         </div>
       </div>
 
-      <div className="roomgrid">
+      <div className="roomgrid" style={room.bot ? { gridTemplateColumns: '1fr' } : undefined}>
         <section className="glass stage">
           {room.status === 'waiting' && (
             <>
@@ -92,7 +98,7 @@ export default function Room() {
                 })}
               </div>
               <p className="rules">{game?.rules}</p>
-              <p className="muted">Share the room code, copy the link, or invite a friend from the panel.</p>
+              {!room.bot && <p className="muted">Share the room code, copy the link, or invite a friend from the panel.</p>}
               {isHost
                 ? <button className="btn big" disabled={room.players.length < 2 || !room.players.every((p) => p.connected)} onClick={() => socket.emit('room:start', { code: C })}>{room.players.length < 2 ? 'Waiting for opponent' : 'Start game'}</button>
                 : <div className="status">Waiting for the host to start</div>}
@@ -124,7 +130,7 @@ export default function Room() {
                 {opponentLeft && <p className="muted">Your opponent left the game.</p>}
                 <div className="row" style={{ justifyContent: 'center' }}>
                   <button className="btn big" disabled={opponentLeft || iWantRematch} onClick={() => socket.emit('room:rematch', { code: C })}>
-                    {iWantRematch ? 'Waiting for opponent' : 'Rematch'}
+                    {iWantRematch ? 'Waiting for opponent' : room.bot ? 'Play again' : 'Rematch'}
                   </button>
                   <button className="btn big ghost" onClick={leave}>Back to lobby</button>
                 </div>
@@ -132,7 +138,7 @@ export default function Room() {
             )}
           </AnimatePresence>
         </section>
-        <FriendsPanel roomCode={C} />
+        {!room.bot && <FriendsPanel roomCode={C} />}
       </div>
     </main>
   );
