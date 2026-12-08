@@ -1,0 +1,5 @@
+ngrok runs a client on my computer that opens an outbound, encrypted connection to ngrok's cloud servers, 
+which assign a public URL to that connection. When someone visits the URL, 
+ngrok's servers receive the request and forward it through the tunnel to my local Flask app on port 5000. 
+The app's response travels back along the same path. 
+Because my machine initiates the connection, no router port forwarding or public IP address is needed.
