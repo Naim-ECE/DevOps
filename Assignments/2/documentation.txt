@@ -1,0 +1,245 @@
+# Cloud Server Setup and Operations Assignment
+
+## Project Overview
+
+The objective of this project was to deploy and manage a Linux web server using Amazon EC2.
+
+An Ubuntu Linux instance was launched on AWS and configured with SSH access, Security Groups, UFW firewall, Linux utilities, file permissions, environment variables, systemd services, cron jobs, and Nginx.
+
+A Python application was deployed and configured to run as a background service. Nginx was configured to serve a static website and forward API requests to the Python application.
+
+## 1. AWS CLI Configuration
+
+AWS CLI was installed and configured on the local Ubuntu machine.
+
+A separate CLI profile named "ostad-tasks" was created.
+
+AWS region: ap-southeast-2 (Sydney)
+
+The default VPC was verified using:
+
+aws ec2 describe-vpcs --profile ostad-tasks
+
+The command successfully returned the available default VPC.
+
+## 2. SSH Key Pair
+
+An RSA SSH key pair named "ostad-ec2-key" was created through the AWS EC2 Console.
+
+The private key was downloaded and secured using Linux file permissions.
+
+The EC2 instance was accessed remotely using SSH.
+
+## 3. Security Group
+
+A Security Group named "ostad-web-server-sg" was configured.
+
+Inbound rules:
+
+- SSH: Port 22, restricted to my IP address.
+- HTTP: Port 80, accessible from the internet.
+- HTTPS: Port 443, accessible from the internet.
+
+Default outbound traffic was retained.
+
+## 4. EC2 Instance
+
+An Ubuntu Server instance was launched using Amazon EC2.
+
+The instance was configured with a public IPv4 address and the previously created SSH key pair.
+
+The server was accessed using:
+
+ssh -i ostad-ec2-key.pem ubuntu@PUBLIC_IP
+
+## 5. Linux Firewall
+
+UFW was installed and configured.
+
+The following ports were allowed:
+
+- 22/tcp
+- 80/tcp
+- 443/tcp
+
+The firewall configuration was verified using:
+
+sudo ufw status verbose
+
+## 6. Linux Utilities
+
+Several Linux utilities were installed, including:
+
+- curl
+- wget
+- git
+- vim
+- nano
+- htop
+- tree
+- unzip
+- zip
+- jq
+
+System information was examined using commands such as:
+
+uname -a
+df -h
+free -h
+ip addr
+top
+
+## 7. File Permissions
+
+Linux file permissions were practiced using chmod and chown.
+
+Examples:
+
+chmod 644 example.txt
+chmod 600 example.txt
+chown ubuntu:ubuntu example.txt
+
+File permissions and ownership were verified using ls -l.
+
+## 8. Environment Variables
+
+Environment variables were configured for application settings.
+
+Examples:
+
+APP_NAME=OstadWebServer
+APP_ENV=production
+PORT=3000
+
+A separate environment file was created at:
+
+/etc/ostad-web-server.env
+
+## 9. Python Application and systemd
+
+A simple Python HTTP application was developed using Python's built-in HTTP server.
+
+The application listens on localhost port 3000.
+
+A systemd service named "ostad-app" was created to manage the application.
+
+The service was configured to:
+
+- Start automatically during system boot.
+- Restart automatically after failure.
+- Run under the ubuntu user.
+
+The service was managed using:
+
+sudo systemctl start ostad-app
+sudo systemctl enable ostad-app
+sudo systemctl status ostad-app
+
+## 10. Cron Jobs
+
+A shell script was created to periodically record system health information.
+
+The script collects disk and memory usage.
+
+A cron job was configured to execute every five minutes.
+
+The schedule was verified using:
+
+crontab -l
+
+## 11. Log Management
+
+System and application logs were inspected using journalctl.
+
+Examples:
+
+sudo journalctl -u ostad-app
+sudo journalctl -u nginx
+sudo tail -f /var/log/nginx/access.log
+sudo tail -f /var/log/nginx/error.log
+
+These logs help identify application failures, web server errors, and connectivity problems.
+
+## 12. Nginx Web Server
+
+Nginx was installed and configured as the public-facing web server.
+
+A static HTML website was created under:
+
+/var/www/ostad-site
+
+Nginx was configured to serve the website over HTTP on port 80.
+
+Configuration was verified using:
+
+sudo nginx -t
+
+## 13. Reverse Proxy
+
+Nginx was configured as a reverse proxy.
+
+API requests received at the /api/ path are forwarded to the Python application running on localhost port 3000.
+
+This prevents direct public exposure of the application port.
+
+## 14. Route 53
+
+The planned DNS configuration uses an Amazon Route 53 public hosted zone.
+
+An A record would point the registered domain to the EC2 public IPv4 address.
+
+Domain registration and DNS delegation are required before public domain verification.
+
+## 15. HTTPS
+
+HTTPS can be configured using Let's Encrypt and Certbot.
+
+Certbot automatically obtains and installs SSL certificates for a verified domain.
+
+Automatic renewal can be tested using:
+
+sudo certbot renew --dry-run
+
+Domain ownership and successful DNS configuration are prerequisites.
+
+## 16. IAM Security Best Practices
+
+Security practices considered during deployment include:
+
+- Avoiding root account usage for everyday operations.
+- Applying least-privilege permissions.
+- Protecting AWS access keys.
+- Avoiding hardcoded credentials.
+- Using IAM roles for EC2 applications that require AWS access.
+
+## 17. AWS Billing Monitoring
+
+AWS Budgets can be configured with a monthly cost budget and notification thresholds.
+
+Budget alerts help monitor unexpected AWS spending.
+
+A budget alert does not automatically stop resources or limit charges.
+
+## 18. Troubleshooting
+
+Common troubleshooting commands include:
+
+sudo systemctl status nginx
+sudo systemctl status ostad-app
+sudo journalctl -u nginx -n 50
+sudo journalctl -u ostad-app -n 50
+sudo ufw status
+sudo ss -tulpn
+sudo nginx -t
+df -h
+free -h
+
+Logs and service status should be inspected before attempting recovery.
+
+## Conclusion
+
+This assignment demonstrates fundamental cloud server administration and DevOps practices using AWS EC2 and Ubuntu Linux.
+
+The deployment combines AWS networking, SSH security, Linux administration, Python application hosting, systemd process management, cron scheduling, Nginx web hosting, and reverse proxy configuration.
+
+The project provides practical experience in deploying and managing a Linux-based web server in a cloud environment.
