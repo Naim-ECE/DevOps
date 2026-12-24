@@ -1,0 +1,16 @@
+{
+  "name": "naim-app",
+  "version": "1.0.0",
+  "description": "A Node.js web app that shows the name Naim with a fade-in animation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "node",
+    "fade",
+    "animation"
+  ],
+  "author": "",
+  "license": "MIT"
+}
